@@ -32,6 +32,36 @@ body{
   padding:24px;
 }
 
+/* SELETOR DE IDIOMAS */
+.language-switch{
+  position:fixed;
+  top:20px;
+  right:20px;
+  display:flex;
+  gap:8px;
+  z-index:100;
+}
+
+.language-switch button{
+  background:rgba(255,180,40,.08);
+  border:1px solid rgba(255,180,40,.35);
+  color:#ffd46a;
+  padding:9px 13px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.language-switch button:hover,
+.language-switch button.active{
+  background:linear-gradient(135deg,#ffe16b,#ff9b00);
+  color:#171000;
+  border-color:#ffb52a;
+  box-shadow:0 0 15px rgba(255,160,0,.3);
+}
+
 .container{
   width:100%;
   max-width:440px;
@@ -110,6 +140,19 @@ h1 span{
   }
 }
 
+@media(max-width:400px){
+  .language-switch{
+    top:12px;
+    right:12px;
+    gap:5px;
+  }
+
+  .language-switch button{
+    padding:8px 10px;
+    font-size:11px;
+  }
+}
+
 @media(prefers-reduced-motion:reduce){
   .btn{
     animation:none;
@@ -120,25 +163,115 @@ h1 span{
 
 <body>
 
+<!-- BOTÕES DE IDIOMA -->
+<nav class="language-switch" aria-label="Select language">
+  <button type="button" class="active" data-lang="pt">PT</button>
+  <button type="button" data-lang="en">EN</button>
+  <button type="button" data-lang="fr">FR</button>
+</nav>
+
 <main class="container">
 
-  <div class="tag">
+  <div class="tag" id="tag">
     ✨ NOVIDADE DISPONÍVEL
   </div>
 
-  <h1>
+  <h1 id="headline">
     UMA NOVA EXPERIÊNCIA
     <span>CHEGOU!</span>
   </h1>
 
   <a
     class="btn"
+    id="discoverBtn"
     href="https://fragrant-smoke-397e.gcontactoss4.workers.dev/"
   >
     🔥 DESCOBRIR AGORA
   </a>
 
 </main>
+
+<script>
+
+/* =====================================
+   SISTEMA DE TRADUÇÃO PT / EN / FR
+===================================== */
+
+const translations = {
+
+  pt:{
+    tag:"✨ NOVIDADE DISPONÍVEL",
+    title:"UMA NOVA EXPERIÊNCIA",
+    highlight:"CHEGOU!",
+    button:"🔥 DESCOBRIR AGORA",
+    pageTitle:"Novidade Disponível"
+  },
+
+  en:{
+    tag:"✨ NEW RELEASE AVAILABLE",
+    title:"A NEW EXPERIENCE",
+    highlight:"HAS ARRIVED!",
+    button:"🔥 DISCOVER NOW",
+    pageTitle:"Something New"
+  },
+
+  fr:{
+    tag:"✨ NOUVEAUTÉ DISPONIBLE",
+    title:"UNE NOUVELLE EXPÉRIENCE",
+    highlight:"EST ARRIVÉE !",
+    button:"🔥 DÉCOUVRIR MAINTENANT",
+    pageTitle:"Nouvelle Expérience"
+  }
+
+};
+
+function changeLanguage(lang){
+
+  const content = translations[lang];
+
+  if(!content) return;
+
+  // Atualizar idioma da página
+  document.documentElement.lang = lang;
+
+  // Atualizar textos
+  document.getElementById("tag").textContent = content.tag;
+
+  document.getElementById("headline").innerHTML =
+    `${content.title} <span>${content.highlight}</span>`;
+
+  document.getElementById("discoverBtn").textContent =
+    content.button;
+
+  document.title = content.pageTitle;
+
+  // Atualizar botão ativo
+  document.querySelectorAll(".language-switch button").forEach(button=>{
+    button.classList.toggle(
+      "active",
+      button.dataset.lang === lang
+    );
+  });
+
+}
+
+// Eventos dos botões
+document.querySelectorAll(".language-switch button").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+    changeLanguage(button.dataset.lang);
+  });
+
+});
+
+// Idioma inicial
+changeLanguage("pt");
+
+/* =====================================
+   FIM DO SISTEMA DE TRADUÇÃO
+===================================== */
+
+</script>
 
 </body>
 </html>
